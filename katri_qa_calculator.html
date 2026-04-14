@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Support QA — Cost & ROI Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --bg-card: #FFFFFF;
+    --bg-dark: #1A1A18;
+    --accent: #2D5BE3;
+    --accent-light: #EBF0FF;
+    --accent-2: #E8441A;
+    --text-primary: #1A1A18;
+    --text-secondary: #6B6B67;
+    --text-muted: #9E9E99;
+    --border: rgba(26,26,24,0.10);
+    --border-strong: rgba(26,26,24,0.18);
+    --green: #1A7A4A;
+    --green-bg: #E8F5EE;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--bg-dark);
+    color: #fff;
+    padding: 80px 40px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,91,227,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 10%;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,68,26,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(45,91,227,0.2);
+    border: 1px solid rgba(45,91,227,0.4);
+    color: #8AABFF;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #8AABFF;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.1;
+    font-weight: 400;
+    color: #FFFFFF;
+    margin-bottom: 20px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: #8AABFF;
+  }
+  .hero-desc {
+    font-size: 17px;
+    color: rgba(255,255,255,0.55);
+    max-width: 540px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+  .hero-meta {
+    margin-top: 36px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hero-stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .hero-stat-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .hero-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.12);
+    align-self: stretch;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* MODEL SELECTOR */
+  .model-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .model-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .model-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .model-card.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .model-card.active::after {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .model-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .model-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .model-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+  .badge-recommended { background: #E8F5EE; color: #1A7A4A; }
+  .badge-balanced { background: #EBF0FF; color: #2D5BE3; }
+  .badge-premium { background: #FEF3EE; color: #B33A12; }
+
+  /* SLIDERS */
+  .slider-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .slider-group-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slider-group-title svg {
+    width: 14px; height: 14px;
+    opacity: 0.5;
+  }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-info { display: flex; flex-direction: column; gap: 2px; }
+  .slider-name {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+  .slider-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .slider-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 100px;
+  }
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(45,91,227,0.15);
+    transition: box-shadow 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 5px rgba(45,91,227,0.2);
+  }
+
+  /* RESULTS */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease;
+  }
+  .result-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .result-card.highlight {
+    background: var(--bg-dark);
+    border-color: transparent;
+  }
+  .result-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .result-card.highlight .result-label { color: rgba(255,255,255,0.4); }
+  .result-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-card.highlight .result-value { color: #fff; }
+  .result-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .result-card.highlight .result-sub { color: rgba(255,255,255,0.35); }
+
+  .roi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .roi-card {
+    background: var(--green-bg);
+    border: 1px solid rgba(26,122,74,0.15);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .roi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(26,122,74,0.7);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .roi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .roi-sub {
+    font-size: 11px;
+    color: rgba(26,122,74,0.6);
+    line-height: 1.4;
+  }
+
+  /* CONTEXT NOTE */
+  .context-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+  .context-box p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .context-box strong { color: var(--text-primary); font-weight: 500; }
+
+  /* FOOTNOTE */
+  .footnote {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    line-height: 1.7;
+  }
+  .fw-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 32px;
+  }
+  .fw-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 48px 24px 48px; }
+    .results-grid, .roi-grid, .model-selector { grid-template-columns: 1fr 1fr; }
+    .slider-row { grid-template-columns: 1fr; }
+    .slider-right { flex-direction: row; align-items: center; justify-content: space-between; min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">CPE · AI Support Quality Assurance</div>
+    <h1>From <em>1%</em> visibility<br>to 100% coverage.</h1>
+    <p class="hero-desc">Estimate the token usage and annual cost of running Claude to automatically QA all Ada self-service conversations — and the time your team gets back.</p>
+    <div class="hero-meta">
+      <div class="hero-stat">
+        <span class="hero-stat-val">540K</span>
+        <span class="hero-stat-label">conversations / year</span>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-val" id="hero-cost">—</span>
+        <span class="hero-stat-label">estimated annual cost</span>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-val" id="hero-fte">—</span>
+        <span class="hero-stat-label">FTE equivalent saved</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="fw-logo"><span class="fw-dot"></span>FLYWIRE · CPE TEAM</div>
+
+  <!-- MODEL -->
+  <div class="section-label">01 — Choose Claude model</div>
+  <div class="model-selector">
+    <div class="model-card active" onclick="setModel('haiku')" id="card-haiku">
+      <div class="model-name">Claude Haiku 3.5</div>
+      <div class="model-price">$0.80 / $4.00 per 1M tkn</div>
+      <span class="model-badge badge-recommended">Recommended</span>
+    </div>
+    <div class="model-card" onclick="setModel('sonnet')" id="card-sonnet">
+      <div class="model-name">Claude Sonnet 3.5</div>
+      <div class="model-price">$3.00 / $15.00 per 1M tkn</div>
+      <span class="model-badge badge-balanced">Balanced</span>
+    </div>
+    <div class="model-card" onclick="setModel('opus')" id="card-opus">
+      <div class="model-name">Claude Opus 3</div>
+      <div class="model-price">$15.00 / $75.00 per 1M tkn</div>
+      <span class="model-badge badge-premium">Premium</span>
+    </div>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="section-label">02 — Adjust assumptions</div>
+
+  <div class="slider-group">
+    <div class="slider-group-title">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Volume & conversation length
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">Conversations per year</span>
+        <span class="slider-hint">Total Ada self-service conversations to QA</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-convs">540,000</span>
+        <input type="range" min="100000" max="1000000" step="10000" value="540000" id="s-convs" oninput="update()">
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">Avg conversation length</span>
+        <span class="slider-hint">Tokens in each Ada chat transcript</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-convlen">600 tkn</span>
+        <input type="range" min="200" max="2000" step="50" value="600" id="s-convlen" oninput="update()">
+      </div>
+    </div>
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-group-title">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg>
+      QA prompt design
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">QA system prompt (tokens)</span>
+        <span class="slider-hint">Instructions + scoring rubric sent to Claude per call</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-prompt">300 tkn</span>
+        <input type="range" min="100" max="1000" step="50" value="300" id="s-prompt" oninput="update()">
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">QA output per conversation</span>
+        <span class="slider-hint">Tokens in Claude's analysis / score response</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-output">150 tkn</span>
+        <input type="range" min="50" max="500" step="25" value="150" id="s-output" oninput="update()">
+      </div>
+    </div>
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-group-title">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8c0-3.3 2.7-6 6-6s6 2.7 6 6-2.7 6-6 6-6-2.7-6-6z"/><path d="M8 5v3l1.5 1.5"/></svg>
+      Manual effort baseline
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">Manual QA time per conversation</span>
+        <span class="slider-hint">Minutes a grader spends reviewing one chat today</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-manual">7.5 min</span>
+        <input type="range" min="1" max="20" step="0.5" value="7.5" id="s-manual" oninput="update()">
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        <span class="slider-name">Current QA coverage</span>
+        <span class="slider-hint">% of conversations reviewed manually today</span>
+      </div>
+      <div class="slider-right">
+        <span class="slider-val" id="v-coverage">1%</span>
+        <input type="range" min="0" max="10" step="0.5" value="1" id="s-coverage" oninput="update()">
+      </div>
+    </div>
+  </div>
+
+  <!-- COST RESULTS -->
+  <div class="section-label">03 — Token usage & cost</div>
+  <div class="results-grid" style="margin-bottom: 12px;">
+    <div class="result-card">
+      <div class="result-label">Input tokens / year</div>
+      <div class="result-value" id="r-input">—</div>
+      <div class="result-sub">Conversation + prompt per call</div>
+    </div>
+    <div class="result-card">
+      <div class="result-label">Output tokens / year</div>
+      <div class="result-value" id="r-output">—</div>
+      <div class="result-sub">QA analysis per conversation</div>
+    </div>
+    <div class="result-card highlight">
+      <div class="result-label">Estimated annual cost</div>
+      <div class="result-value" id="r-cost">—</div>
+      <div class="result-sub" id="r-cost-sub">at current model pricing</div>
+    </div>
+  </div>
+  <div class="context-box" style="margin-top: 12px; margin-bottom: 32px;">
+    <p>Cost is calculated as <strong>(input tokens × input rate) + (output tokens × output rate)</strong>, based on Anthropic's published per-million-token pricing. For automated QA scoring, <strong>Haiku 3.5 is the sweet spot</strong> — fast, highly capable at structured analysis, and ~10× cheaper than Sonnet.</p>
+  </div>
+
+  <!-- ROI RESULTS -->
+  <div class="section-label">04 — ROI & time saved</div>
+  <div class="roi-grid">
+    <div class="roi-card">
+      <div class="roi-label">Hours saved / year</div>
+      <div class="roi-value" id="r-hours">—</div>
+      <div class="roi-sub">vs. scaling manual QA to 100%</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-label">FTE equivalent</div>
+      <div class="roi-value" id="r-fte">—</div>
+      <div class="roi-sub">at 1,750 productive hrs/FTE/year</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-label">Coverage increase</div>
+      <div class="roi-value" id="r-coverageinc">—</div>
+      <div class="roi-sub">from current baseline to 100%</div>
+    </div>
+  </div>
+
+  <!-- PROJECT CONTEXT -->
+  <div class="section-label">05 — Project context</div>
+  <div class="context-box">
+    <p><strong>Project:</strong> AI Support Quality Assurance &nbsp;·&nbsp; <strong>Owner:</strong> Katri Pineda &nbsp;·&nbsp; <strong>Status:</strong> Idea / Conceptual Phase</p>
+    <p style="margin-top: 10px;">Goal: Scale conversation monitoring from <strong>&lt;1% manually reviewed</strong> to <strong>100% automated coverage</strong> across all Ada / self-service support. Integrations with Ada & Zendesk required for automation. Human-in-the-loop (HITL) validation required for insights. Target: end of Q2.</p>
+  </div>
+
+  <div class="footnote">
+    <p>Pricing based on Anthropic's published rates as of 2025. Actual costs may vary with volume discounts or model updates.<br>
+    Assumes 1,750 productive hours per FTE per year. Token estimates are approximations — validate against real Ada conversation data.</p>
+    <p style="margin-top: 8px;">Built for Flywire CPE Team · AI Assets Tracker</p>
+  </div>
+
+</div>
+
+<script>
+  const models = {
+    haiku:  { in: 0.80,  out: 4.00 },
+    sonnet: { in: 3.00,  out: 15.00 },
+    opus:   { in: 15.00, out: 75.00 }
+  };
+  let currentModel = 'haiku';
+
+  function setModel(m) {
+    currentModel = m;
+    ['haiku','sonnet','opus'].forEach(k => {
+      document.getElementById('card-'+k).className = 'model-card' + (k===m ? ' active' : '');
+    });
+    update();
+  }
+
+  function fmt(n) {
+    if (n >= 1e9) return (n/1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n/1e3).toFixed(0) + 'K';
+    return n.toFixed(0);
+  }
+  function fmtCost(n) {
+    if (n >= 1000) return '$' + n.toLocaleString(undefined, {maximumFractionDigits: 0});
+    return '$' + n.toFixed(0);
+  }
+
+  function update() {
+    const convs     = +document.getElementById('s-convs').value;
+    const convLen   = +document.getElementById('s-convlen').value;
+    const promptLen = +document.getElementById('s-prompt').value;
+    const outputLen = +document.getElementById('s-output').value;
+    const manualMin = +document.getElementById('s-manual').value;
+    const curPct    = +document.getElementById('s-coverage').value / 100;
+
+    // Display slider vals
+    document.getElementById('v-convs').textContent    = convs.toLocaleString();
+    document.getElementById('v-convlen').textContent  = convLen.toLocaleString() + ' tkn';
+    document.getElementById('v-prompt').textContent   = promptLen.toLocaleString() + ' tkn';
+    document.getElementById('v-output').textContent   = outputLen.toLocaleString() + ' tkn';
+    document.getElementById('v-manual').textContent   = manualMin.toFixed(1) + ' min';
+    document.getElementById('v-coverage').textContent = (curPct * 100).toFixed(1) + '%';
+
+    // Token calcs
+    const totalIn  = convs * (convLen + promptLen);
+    const totalOut = convs * outputLen;
+    const m = models[currentModel];
+    const cost = (totalIn / 1e6) * m.in + (totalOut / 1e6) * m.out;
+
+    document.getElementById('r-input').textContent  = fmt(totalIn);
+    document.getElementById('r-output').textContent = fmt(totalOut);
+    document.getElementById('r-cost').textContent   = fmtCost(cost);
+    document.getElementById('r-cost-sub').textContent = currentModel.charAt(0).toUpperCase() + currentModel.slice(1) + ' · input + output tokens';
+
+    // ROI calcs
+    const hoursFullManual    = (convs * manualMin) / 60;
+    const hoursCurrentManual = (convs * curPct * manualMin) / 60;
+    const hoursSaved         = hoursFullManual - hoursCurrentManual;
+    const fte                = hoursSaved / 1750;
+    const coverageInc        = ((1 - curPct) * 100).toFixed(0) + '%';
+
+    document.getElementById('r-hours').textContent      = Math.round(hoursSaved).toLocaleString() + ' hrs';
+    document.getElementById('r-fte').textContent        = fte.toFixed(1) + ' FTE';
+    document.getElementById('r-coverageinc').textContent = '+' + coverageInc;
+
+    // Hero stats
+    document.getElementById('hero-cost').textContent = fmtCost(cost);
+    document.getElementById('hero-fte').textContent  = fte.toFixed(1);
+  }
+
+  update();
+</script>
+</body>
+</html>
